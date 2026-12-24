@@ -18,3 +18,7 @@ Lab/
 !lab-ui/index.html
 !live-ui/index.html
 node_modules/
+public/
+runtime/
+atlas-models-*.zip
+*.onnx

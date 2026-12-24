@@ -2,6 +2,13 @@ name: Docker verification
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'browser/**'
+      - 'browser_export.py'
+      - 'check_browser*.py'
+      - '.github/workflows/pages.yml'
+      - '**.md'
+      - 'docs/**'
   pull_request:
     branches: [main]
   workflow_dispatch:

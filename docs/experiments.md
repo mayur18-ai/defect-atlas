@@ -1,4 +1,24 @@
-# Defect Atlas
+# Defect Atlas experiments and local setup
+
+Run the commands from the repository root. For a ready-to-run build with model weights and sample images included, follow the [Docker quick start](../README.md#run-live-inspection-with-docker). The steps below also cover training from the full dataset.
+
+## On-device browser edition
+
+The [Pages workflow](../.github/workflows/pages.yml) downloads the pinned model release, exports an ONNX graph per category and runs the static site in headless Chrome before deployment. Sample buttons read saved predictions. For a new file or camera frame, the browser resizes RGB pixels to 224 × 224 and executes the model using ONNX Runtime Web. The graph includes the backbone, both detectors, support weighting, smoothing and two display maps. The browser compares scores with the same saved cutoffs as Python. PDFs use jsPDF in the browser and ReportLab in FastAPI.
+
+To build locally after fitting all categories and exporting the lab, set `ATLAS_DATA` to your training data root. Use the same Python environment as the inspector, Node.js 22 and an installed copy of Chrome.
+
+```sh
+python -m pip install onnx==1.21.0 playwright==1.58.0
+npm ci --prefix browser --ignore-scripts
+python browser_export.py artifacts/web
+python browser/build.py artifacts/web
+python check_browser.py
+python check_browser_parity.py
+python -m http.server 8080 --bind 127.0.0.1 --directory artifacts/web
+```
+
+The parity check uses one normal and one defective file per category. It checks the two binary decisions for each photo. Minor score differences can result from image decoding, resampling, or the numerical backend. The full benchmark in this repository uses PyTorch.
 
 ## Live photo inspection
 
@@ -51,11 +71,11 @@ The single false alarm, `test/good/006.png`, scored 16.69 against a cutoff of 12
 
 ## Reproduce on Windows
 
-Use Python 3.13 with [uv](https://github.com/astral-sh/uv). Run in this folder. Choose a data drive with space for both the 5.26 GB archive and its extracted images. The first run downloads ImageNet weights from PyTorch and the complete dataset from a pinned [MVTec AD mirror](https://huggingface.co/datasets/ProgrammerGnome/MVTecAD). The downloader resumes completed blocks and verifies the final SHA-256 before extraction.
+Use Python 3.13 with [uv](https://github.com/astral-sh/uv). Run from the repository root. Choose a data drive with space for both the 5.26 GB archive and its extracted images. The first run downloads ImageNet weights from PyTorch and the complete dataset from a pinned [MVTec AD mirror](https://huggingface.co/datasets/ProgrammerGnome/MVTecAD). The downloader resumes completed blocks and verifies the final SHA-256 before extraction.
 
 ```powershell
 uv venv --python 3.13 .venv
-uv pip install -r requirements.txt
+uv pip install -r requirements-live.txt
 $env:ATLAS_ROOT = 'D:/DefectAtlasData'
 .venv/Scripts/python.exe download.py $env:ATLAS_ROOT
 .venv/Scripts/python.exe audit.py $env:ATLAS_ROOT

@@ -2,7 +2,9 @@
 
 **Industrial visual inspection with two anomaly detectors, interactive 3D heatmaps and a reproducible error analysis.** Built by [Mayur Patil](https://github.com/mayur18-ai).
 
-[Explore the benchmark](https://mayur18-ai.github.io/defect-atlas/) · [Read the findings](reports/comparison/Findings.md) · [Reproduce the experiments](docs/experiments.md)
+[Try live inspection](https://mayur18-ai.github.io/defect-atlas/) · [Explore 1,725 cases](https://mayur18-ai.github.io/defect-atlas/lab/) · [Read the findings](reports/comparison/Findings.md) · [Reproduce the experiments](docs/experiments.md)
+
+[![Docker verification](https://github.com/mayur18-ai/defect-atlas/actions/workflows/docker.yml/badge.svg)](https://github.com/mayur18-ai/defect-atlas/actions/workflows/docker.yml) [![Deploy browser inspection](https://github.com/mayur18-ai/defect-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/mayur18-ai/defect-atlas/actions/workflows/pages.yml)
 
 ![Defect Atlas showing the surface of a damaged bottle rim, the source photo and both model decisions](docs/inspection.png)
 
@@ -22,11 +24,19 @@ AUROC averages weight categories equally. Counts and recall pool images. Image d
 
 ## Try it in a minute
 
-1. Open the [interactive lab](https://mayur18-ai.github.io/defect-atlas/) and select **Miss analysis**.
-2. Choose a recovered defect. Switch between **Baseline** and **PatchCore** and compare their maps with the reference annotation.
-3. Rotate the 3D surface or switch to the heatmap. Peaks show relative anomaly intensity within that photo. They do not measure physical depth or the probability of a defect.
+1. Open the [demo](https://mayur18-ai.github.io/defect-atlas/) and click **Try sample batch**. Compare the intact bottle rim with the damaged one, then download the PDF.
+2. Choose a product category and drop in a photo. Match the sample's angle, framing and background. Switch models or rotate the map. Height shows relative anomaly intensity within the photo. It does not measure depth or defect probability.
+3. Open the [benchmark lab](https://mayur18-ai.github.io/defect-atlas/lab/) and select **Miss analysis**. Pick a recovered defect and compare the two heatmaps with the reference annotation.
 
-The browser lab explores recorded predictions. The FastAPI application adds new photo uploads, batches of up to 25 images, opt-in webcam inspection, and PDF or JSON downloads. A batch item goes to review if either detector flags it.
+| Edition | How it works | Best for |
+| --- | --- | --- |
+| Public inspector | ONNX Runtime Web evaluates new photos on your device. Samples use saved results. | Private photo checks, webcam, batches and reports |
+| Benchmark lab | Precomputed predictions, annotations and maps from the held-out test split | Comparing models and investigating mistakes |
+| Docker | FastAPI runs the original PyTorch pipeline on your computer | Python integration, API requests and reproducibility |
+
+The public inspector downloads roughly 50 MB per product on first use plus a shared 15 MB WebAssembly runtime. Photos and video frames stay in the browser. The Docker interface sends them to your local service. Browser resizing and floating-point arithmetic can slightly change scores, especially near the cutoff. Benchmark metrics above come from the Python pipeline.
+
+Each batch takes up to 25 files in one product category. Either model can send an item to review. Unreadable files appear separately. Use the camera only with permission and stop it to retain the last result for inspection.
 
 ## Run live inspection with Docker
 
@@ -63,8 +73,13 @@ The implementation adapts [PaDiM](https://arxiv.org/abs/2011.08785) and [PatchCo
 | [atlas.py](atlas.py) · [patchcore.py](patchcore.py) | Model fitting, scoring and spatial maps |
 | [compare.py](compare.py) · [reports/comparison](reports/comparison) | Paired evaluation, raw results and error analysis |
 | [live.py](live.py) · [live-ui](live-ui) | FastAPI service and interactive inspection interface |
+| [browser_export.py](browser_export.py) · [browser](browser) | ONNX export, local browser inference and client-side reports |
 | [inspection_pdf.py](inspection_pdf.py) | In-memory PDF reports with model comparisons |
 | [lab-ui](lab-ui) · [lab_export.py](lab_export.py) | Rebuild the offline benchmark explorer |
+
+## Verification
+
+The [model build](https://github.com/mayur18-ai/defect-atlas/actions/runs/51635714129) reconstructed the models from the pinned dataset on Linux. The [container test](https://github.com/mayur18-ai/defect-atlas/actions/runs/51637832269) ran both detectors on 30 examples and exported a PDF. The [browser parity check](check_browser_parity.py) reproduced both Python decisions on one normal and one defective example per category. These are engineering checks, separate from the 1,725-image benchmark.
 
 ## Limits and attribution
 
