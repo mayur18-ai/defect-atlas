@@ -2,6 +2,9 @@
 const $ = id => document.getElementById(id);
 const names = ['Baseline', 'PatchCore'];
 const category = $('category');
+const onDevice = Boolean(window.atlasBrowser);
+const hosted = !onDevice && !['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+$('notice').hidden = !hosted;
 const pretty = s => s[0].toUpperCase() + s.slice(1).replaceAll('_', ' ');
 const controls = [category, $('normal'), $('defect'), $('drop'), $('toggleCamera'), $('sampleBatch')];
 let busy = true, current = null, lastInput = {kind:'defect'};
@@ -68,6 +71,7 @@ async function loadImage(src) {
 }
 
 async function request(url, options) {
+  if (onDevice) return window.atlasBrowser.request(url,options);
   const response = await fetch(url, options);
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -82,7 +86,7 @@ function fail(error) {
   $('loading').textContent = 'Waiting for an image';
   $('message').hidden = false;
   $('message').textContent = error instanceof TypeError ?
-    'Cannot reach the local server. Restart Defect Atlas and reload this page.' : error.message;
+    'Cannot reach the inspection server. Reload this page to try again.' : error.message;
 }
 
 async function predict(file, signal) {
@@ -179,7 +183,7 @@ async function start() {
     $('lab').hidden = !data.lab;
     if (!data.categories.length) throw Error('No models available. Check your trained model files.');
     for (const cat of data.categories) category.add(new Option(pretty(cat), cat));
-    $('health').textContent = 'Local · ' + data.categories.length + ' categories';
+    $('health').textContent = (onDevice ? 'On device' : hosted ? 'Hosted' : 'Local') + ' · ' + data.categories.length + ' categories';
     $('health').className = 'ready';
     busy = false;
     await inspect('defect');

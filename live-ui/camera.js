@@ -50,7 +50,7 @@ function frameFile() {
 async function scan(signal, count = 0) {
   if (signal.aborted) return;
   const started = performance.now();
-  const timeout = setTimeout(() => stopCamera('Inspection timed out. Check the local server and try again.'), 15000);
+  const timeout = setTimeout(() => stopCamera('Inspection timed out. Please try again.'), onDevice ? 240000 : 15000);
   signal.onabort = () => clearTimeout(timeout);
   try {
     const file = await frameFile();
@@ -65,7 +65,7 @@ async function scan(signal, count = 0) {
     signal.onabort = () => clearTimeout(timer);
   } catch (error) {
     if (!signal.aborted) stopCamera('Camera stopped. ' + (error instanceof TypeError ?
-      'Check the local server and try again.' : error.message));
+      'Check the inspection server and try again.' : error.message));
   } finally {
     clearTimeout(timeout);
   }
@@ -78,7 +78,7 @@ async function startCamera() {
   cameraUI(true);
   try {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw Error('Camera access is unavailable here. Open this local page in Chrome or Edge.');
+      throw Error('Camera access is unavailable here. Open this page in Chrome or Edge.');
     }
     const stream = await navigator.mediaDevices.getUserMedia({
       audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}
@@ -94,7 +94,7 @@ async function startCamera() {
     if (signal.aborted) return;
     dismissBatch();
     clearResult();
-    $('cameraState').textContent = 'Scanning locally';
+    $('cameraState').textContent = hosted ? 'Scanning online' : 'Scanning locally';
     $('cameraState').classList.add('on');
     $('guidance').textContent = category.value === 'bottle' ?
       'Point at the bottle rim from above. Keep it centered and steady.' :
@@ -112,7 +112,10 @@ async function startCamera() {
   }
 }
 
-toggleCamera.onclick = () => session ? stopCamera() : startCamera();
+toggleCamera.onclick = () => {
+  if (session) stopCamera();
+  else if (!hosted || confirm('Send camera frames to this demo server up to twice per second? Keep private information out of view.')) startCamera();
+};
 start();
 window.addEventListener('pagehide', () => stopCamera());
 document.addEventListener('visibilitychange', () => {

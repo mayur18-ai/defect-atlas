@@ -112,7 +112,7 @@ async function runBatch(files) {
     else if (row.file.size > 10 * 1024 ** 2) row.issue = 'oversize';
     else {
       try {
-        const deadline = AbortSignal.any([signal, AbortSignal.timeout(30000)]);
+        const deadline = AbortSignal.any([signal, AbortSignal.timeout(onDevice ? 240000 : 30000)]);
         row.result = row.file.sample ?
           await request('/api/example/' + category.value + '/' + row.file.sample, {signal:deadline}) :
           await predict(row.file, deadline);
@@ -144,11 +144,16 @@ async function exportPdf(rows, button, alert) {
   alert.hidden = true;
   try {
     const payload = {category:product,rows:rows.map(({name,result,issue}) => ({name,result,issue}))};
+    if (onDevice) {
+      const pdf = await window.atlasBrowser.report(payload);
+      download(pdf, 'defect-atlas-' + product + (rows.length>1 ? '-batch' : '') + '.pdf');
+      return;
+    }
     const response = await fetch('/api/report', {
       method:'POST',headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
     });
     if (!response.ok || !response.headers.get('content-type')?.includes('application/pdf'))
-      throw Error('PDF creation failed. Check the local server and retry.');
+      throw Error('PDF creation failed. Check the inspection server and retry.');
     download(await response.blob(), 'defect-atlas-' + product + (rows.length>1 ? '-batch' : '') + '.pdf');
   } catch (error) {
     alert.textContent = error.message;

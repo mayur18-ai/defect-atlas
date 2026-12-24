@@ -28,6 +28,25 @@ AUROC averages weight categories equally. Counts and recall pool images. Image d
 
 The browser lab explores recorded predictions. The FastAPI application adds new photo uploads, batches of up to 25 images, opt-in webcam inspection, and PDF or JSON downloads. A batch item goes to review if either detector flags it.
 
+## Run live inspection with Docker
+
+Use Docker Compose on a Linux x86-64 host or Docker Desktop configured for Linux containers. The first build downloads the [versioned CPU model bundle](https://github.com/mayur18-ai/defect-atlas/releases/tag/models-v1) and the ResNet-18 weights. The build verifies both SHA-256 digests. No GPU, API key or full training dataset is required.
+
+```sh
+git clone https://github.com/mayur18-ai/defect-atlas.git
+cd defect-atlas
+docker compose up --build --wait
+```
+
+Open [the inspector](http://127.0.0.1:8765/) and click **Try sample batch**. Switch models, inspect a heatmap and choose **Download batch PDF**. You can also try the [API docs](http://127.0.0.1:8765/docs) or send a multipart request.
+
+```sh
+curl -F category=bottle -F file=@bottle.png http://127.0.0.1:8765/api/predict
+docker compose down
+```
+
+The container runs as an unprivileged user with a read-only filesystem and temporary scratch space. Compose publishes only to loopback. Stop any existing server on port 8765 first. To check a running instance, run `python deploy/smoke.py`. The [Docker workflow](.github/workflows/docker.yml) exercises all 30 example predictions and PDF generation.
+
 ## How the models work
 
 Both detectors use a frozen ResNet-18 and the same normal-only fitting and calibration sets. Of 3,629 normal training images, 2,893 fit the detectors and 736 set category-specific thresholds. Both use a 95% split-conformal cutoff with strict exceedance.

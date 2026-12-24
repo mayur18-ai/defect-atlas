@@ -26,9 +26,11 @@ DATA = Path(os.getenv("ATLAS_DATA", "D:/DefectAtlasData"))
 LIMIT = 10 * 1024**2
 INFERENCE = Lock()
 app = FastAPI(title="Defect Atlas", version="1.0")
-app.add_middleware(
-    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
-)
+hosts = ["localhost", "127.0.0.1", "testserver"]
+hosts.extend(h.strip() for h in os.getenv("ATLAS_HOSTS", "").split(",") if h.strip())
+if os.getenv("SPACE_HOST"):
+    hosts.append(os.environ["SPACE_HOST"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 torch.set_num_threads(min(os.cpu_count() or 1, 4))
 
 
@@ -36,7 +38,7 @@ torch.set_num_threads(min(os.cpu_count() or 1, 4))
 async def limits(request: Request, call_next):
     if request.method == "POST":
         if request.headers.get("sec-fetch-site") == "cross-site":
-            return JSONResponse({"detail": "Use the local inspection page."}, 403)
+            return JSONResponse({"detail": "Use the inspection page."}, 403)
         size = request.headers.get("content-length", "")
         if not size.isdecimal() or "transfer-encoding" in request.headers:
             return JSONResponse({"detail": "Content-Length required."}, 411)

@@ -1,0 +1,14 @@
+services:
+  atlas:
+    build: .
+    image: defect-atlas:local
+    ports:
+      - "127.0.0.1:8765:7860"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    pids_limit: 256
