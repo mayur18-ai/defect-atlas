@@ -1,0 +1,61 @@
+name: Deploy browser inspection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'browser/**'
+      - 'browser_export.py'
+      - 'live-ui/**'
+      - 'lab-ui/**'
+      - 'models.sha256'
+      - '.github/workflows/pages.yml'
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ATLAS_DATA: data
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install export and browser dependencies
+        run: |
+          pip install --only-binary=:all: -r requirements-live.txt onnx==1.21.0 playwright==1.58.0
+          npm ci --prefix browser --ignore-scripts --no-audit --no-fund
+      - name: Export 15 on-device models and prepare example data
+        run: |
+          python deploy/fetch_models.py
+          mv runtime/{artifacts,Lab,data} .
+          python browser_export.py public
+          python browser/build.py public
+          test "$(find public/models -name '*.onnx' | wc -l)" = 15
+          du -sh public
+      - name: Verify predictions, PDF downloads and browser privacy
+        run: python check_browser.py public
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
