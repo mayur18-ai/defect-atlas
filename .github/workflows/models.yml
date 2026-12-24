@@ -1,0 +1,59 @@
+name: Rebuild inspection models
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/models.yml']
+permissions:
+  contents: read
+jobs:
+  train:
+    if: github.repository == 'mayur18-ai/defect-atlas' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    env:
+      ATLAS_DATA: data
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install CPU libraries
+        run: pip install --only-binary=:all: --no-cache-dir -r requirements-live.txt
+      - name: Fetch and check MVTec AD
+        run: |
+          python download.py data --workers 4
+          rm data/mvtec_anomaly_detection.tar.xz
+      - name: Fit both models on the same splits
+        run: |
+          python atlas.py data --category all --out artifacts/benchmark --threads 4
+          python patchcore.py data --threads 4
+      - name: Verify predictions and generate the lab
+        run: |
+          python lab_export.py --root data
+          python -m unittest test_live test_inspection_pdf -v
+          python deploy/package_models.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-models
+          path: |
+            atlas-models-v1.zip
+            models.sha256
+          compression-level: 0
+          retention-days: 3
+  publish:
+    needs: train
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpu-models
+      - name: Publish verified assets to the model release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c models.sha256
+          gh release upload models-v1 atlas-models-v1.zip models.sha256 --repo "$GITHUB_REPOSITORY"
