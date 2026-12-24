@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install CPU libraries
-        run: pip install --only-binary=:all: --no-cache-dir -r requirements-live.txt
+        run: |
+          pip install --only-binary=:all: --no-cache-dir -r requirements-live.txt
       - name: Fetch and check MVTec AD
         run: |
           python download.py data --workers 4
