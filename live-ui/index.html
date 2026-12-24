@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live inspection · Defect Atlas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/live/live.css">
+</head>
+<body>
+<header><div class="wrap flex"><strong class="logo"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 13 20 3 37 13 20 23Z" fill="#a5f5c3"/><path d="M3 20 20 30 37 20 M3 27 20 37 37 27"/></svg>Defect Atlas</strong>
+<div class="pair links"><a hidden id="lab" href="/lab/" target="_blank" rel="noopener">Benchmark lab ↗</a>
+<a href="/docs" target="_blank" rel="noopener">API ↗</a></div></div></header>
+<main class="wrap">
+<div class="flex head"><h1>Live inspection</h1><div class="mono" id="health">Connecting…</div></div>
+<section id="batch" hidden aria-label="Batch results">
+  <div class="flex">
+    <div><h3 id="batchTitle">Batch inspection</h3>
+    <p class="hint" id="totals" role="status"></p></div>
+    <div class="pair">
+      <button id="cancelBatch">Stop batch</button>
+      <button id="clearBatch" hidden>Clear batch</button>
+      <button id="batchPdf" hidden>Download batch PDF ↓</button>
+    </div>
+  </div>
+  <progress id="progress" aria-label="Batch progress" value="0" max="1"></progress>
+  <div id="queue"></div>
+  <p class="hint">Select a photo to inspect it below. Review means at least one model flagged it. Both models must agree to mark it clear.</p>
+</section>
+<p role="alert" id="batchError" hidden></p>
+<div class="work">
+<section class="inputs">
+<div class="flex"><label for="category"><b>Product category</b></label><select id="category" disabled></select></div>
+<div id="still">
+<button id="drop" disabled>
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>
+<b>Upload or drop photos</b><small>1–25 files · JPG, PNG, WebP · 10 MiB each</small></button>
+<input id="file" multiple type="file" accept="image/png,image/webp,image/jpeg" hidden>
+<div class="flex demo"><button id="normal" disabled>Normal</button><button id="defect" disabled>Defective</button><button id="sampleBatch" disabled>Try sample batch</button></div>
+</div>
+<div id="capture" hidden>
+  <video id="camera" muted playsinline aria-label="Live square camera preview"></video>
+  <div><b id="cameraState" role="status">Starting camera…</b>
+    <p id="guidance">Allow camera access in your browser. Audio stays off.</p>
+    <span class="mono" id="count"></span>
+    <strong id="cameraDecision"></strong>
+  </div>
+</div>
+<button id="toggleCamera" disabled aria-controls="capture">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4Z"/></svg>
+  <span>Start camera</span>
+</button>
+<p id="cameraError" role="alert" hidden></p>
+</section>
+<article class="stage"><div class="flex top"><div id="views" class="segment"><button data-view="3d">3D surface</button><button data-view="heat">Heatmap</button><button data-view="photo">Photo</button></div><button class="reset" id="reset" title="Reset camera" aria-label="Reset camera"><svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 10a9 9 0 1 1 2 8M3 3v7h7"/></svg></button></div>
+<div id="viewport"><canvas id="surface" tabindex="0" aria-label="Anomaly surface. Drag or use arrow keys to rotate. Use plus and minus to zoom."></canvas><span id="loading" role="status">Starting inspection…</span><span class="mono caption" id="modelname"></span><span class="mono rotate">Drag to orbit · Scroll to zoom</span></div>
+<div class="flex toolbar"><div class="pair scale">Low <i></i> High</div><label class="pair" id="rise">Height <input type="range" aria-label="Surface height" min="0" max="180" value="100" id="height"></label><input hidden type="checkbox" id="outline"><canvas hidden id="mask" width="256" height="256"></canvas></div></article>
+<aside id="results" hidden>
+<div class="pair info"><img id="preview" alt="Image under inspection"><div><div class="kicker" id="source"></div><h2 id="decision" aria-live="polite"></h2><div class="filename mono" id="details"></div></div></div>
+<div class="flex"><b>Compare models</b><small>Score / cutoff</small></div>
+<div id="models"></div>
+<p class="hint">Select a model to see its map. Scores above the cutoff prompt review. Peaks show relative differences within each image, even on normal samples.</p>
+<div class="downloads"><button id="pdf">Download PDF ↓</button><button id="save">JSON ↓</button></div>
+<small id="pdfError" role="alert" hidden></small>
+</aside>
+<div id="message" hidden role="alert"></div>
+</div>
+<footer class="flex"><span>Photos stay on this PC. For best results, match the sample’s angle, framing and lighting. Verify flags manually.</span>
+<span>Samples from <a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad">MVTec AD</a> · © 2019 MVTec Software GmbH · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span></footer>
+</main>
+<script src="/assets/surface.js"></script><script src="/live/live.js"></script>
+<script src="/live/batch.js"></script><script src="/live/camera.js"></script>
+</body></html>

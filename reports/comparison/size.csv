@@ -1,0 +1,4 @@
+min_percent,max_exclusive,baseline_misses,recovered,baseline_peak_inside,patchcore_peak_inside
+0,1,242,94,100,87
+1,5,190,141,126,161
+5,101,67,49,45,58

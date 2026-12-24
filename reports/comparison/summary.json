@@ -1,0 +1,30 @@
+{
+  "base": {
+    "tp": 759,
+    "fp": 36,
+    "tn": 431,
+    "fn": 499,
+    "image_auroc": 0.9085252831600333,
+    "pixel_auroc_224": 0.9684895060760788,
+    "image_ap": 0.9528111215383238
+  },
+  "pc": {
+    "tp": 988,
+    "fp": 41,
+    "tn": 426,
+    "fn": 270,
+    "image_auroc": 0.9371324883612804,
+    "pixel_auroc_224": 0.9643639009079752,
+    "image_ap": 0.9752075178071666
+  },
+  "transitions": {
+    "Both missed": 215,
+    "Recovered": 284,
+    "Regression": 55,
+    "Both detected": 704,
+    "Both cleared": 404,
+    "New false alarm": 27,
+    "Resolved alarm": 22,
+    "Both flagged": 14
+  }
+}

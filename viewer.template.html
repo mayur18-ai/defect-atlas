@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Defect Atlas · __CATEGORY__ inspection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#142928;font:15px/1.5 'Segoe UI',sans-serif;--teal:#006d60}main,header>div{max-width:1220px;margin:auto;padding:0 4%}header{background:#102d2b;color:white;padding:18px 0}header>div,.line,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header b{font-size:21px;letter-spacing:-.5px;display:flex;align-items:center;gap:11px}small,header span,.tag,figure b{font:600 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}header span{color:#99dad0}h1,h2,p,figure{margin:0}h1{font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-1.7px;margin:10px 0}h2{font-size:22px;letter-spacing:-.5px}p,figcaption,footer{color:#526865}section{margin:30px 0}small,a{color:var(--teal)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#dae3e0;border:1px solid #dae3e0;border-radius:15px;overflow:hidden;margin-top:22px}.metrics div{background:white;padding:16px 22px}.metrics b{display:block;font-size:30px;letter-spacing:-1px}.metrics p{font-size:13px}.tools{margin:16px 0}button,select{color:inherit;background:white;border:1px solid #c5d3d0;padding:10px 14px;border-radius:9px;font:600 14px 'Segoe UI',sans-serif;cursor:pointer}button:hover,select:hover{border-color:var(--teal)}button[aria-pressed=true]{background:#006d60;color:white;border-color:#006d60}nav{gap:6px;justify-content:flex-start}.sheet{background:white;padding:22px;border:1px solid #dae3e0;border-radius:16px}.tag{padding:6px 12px;background:#fce7d6;color:#9a3807;border-radius:6px}.ok{background:#e1f5ea;color:#026341}.panels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}.im{aspect-ratio:1;position:relative;overflow:hidden;background:#0b1c28;border-radius:10px}.im img{width:100%;height:100%;position:absolute;left:0;top:0;object-fit:cover}.im #truth{mix-blend-mode:screen;filter:brightness(.65) sepia(1) saturate(6) hue-rotate(106deg)}.im #under{opacity:.48}.im #over{opacity:.7}figcaption{font-size:13px}figure b{display:block;color:#172c29;margin:12px 0 4px}.key{height:7px;background:linear-gradient(90deg,#091126,#235f82 30%,#12ada6 36%,#f6c84c 54%,#ff6939 71%,#ed342e);border-radius:8px;margin:8px 0 3px}.fade{display:flex;gap:10px;align-items:center;font-size:13px}input{accent-color:var(--teal);max-width:120px}code{font-size:14px}#strip{display:flex;gap:7px;overflow:auto;padding:12px 2px;scrollbar-width:thin}#strip button{padding:2px;line-height:0;position:relative;border:3px solid transparent}#strip button[aria-pressed=true]{border-color:var(--teal);background:white}#strip img{width:62px;border-radius:5px}.note{border-left:3px solid #089a85;padding-left:14px;margin:15px 0}footer{padding:20px 0 36px;font-size:13px;border-top:1px solid #ccd7d4}footer p{margin-bottom:10px}
+@media(max-width:760px){.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:12px}.panels{grid-template-columns:1fr}.sheet{padding:14px}header span{font-size:10px}#strip img{width:46px}section{margin:20px 0}.tools select{width:100%}nav button{font-size:13px;padding:9px}.line{gap:8px}}
+</style>
+<header><div><b><svg viewBox="0 0 32 32" width="31" fill="none" stroke="#6ee8c8" stroke-width="3"><path d="M3 12V3H12M20 3H29V12M29 20V29H20M12 29H3V20"/><circle cx="16" cy="16" r="6"/></svg>Defect Atlas</b><span>MVTec AD &nbsp; · &nbsp; __CATEGORY__</span></div></header>
+<main><section><small><!--overview--> ResNet-18 + patch distributions</small>
+<h1>__CATEGORY__ inspection</h1>
+<p id="summary"></p><div id="metrics" class="metrics"></div></section>
+<section><div class="line"><h2>Inspect a prediction</h2><div class="fade"><label for="alpha">Heatmap opacity</label><input id="alpha" type="range" min="0" max="100" value="70"></div></div>
+<div class="tools"><nav id="tabs"></nav><select id="kind" aria-label="Filter by ground truth"><option value="">All labels</option></select></div>
+<div class="sheet"><div class="line"><nav><span id="status" class="tag"></span><code id="name"></code></nav><nav><button id="prev" aria-label="Previous image">←</button><span id="pos"></span><button id="next" aria-label="Next image">→</button></nav></div>
+<div class="panels">
+<figure><div class="im"><img id="photo" alt="__CATEGORY__ test photograph"></div><figcaption><b>01 &nbsp; Original</b><span id="label"></span></figcaption></figure>
+<figure><div class="im"><img id="base" alt=""><img id="over" alt="Anomaly intensity"></div><figcaption><b>02 &nbsp; Model heatmap</b><strong id="score"></strong><div class="key"></div><div class="line"><span>Low</span><span>High anomaly score</span></div></figcaption></figure>
+<figure><div class="im"><img id="under" alt=""><img id="truth" alt="Annotated defect location"></div><figcaption><b>03 &nbsp; Ground truth</b><span id="masktext"></span></figcaption></figure>
+</div><p class="note" id="explain"></p><div id="strip" aria-label="Test images"></div></div></section>
+<footer><p id="method"></p>Images and masks © 2019 MVTec Software GmbH. Resized images, overlays and annotations adapted from <a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad">MVTec AD</a> by Bergmann et al. Visual adaptations shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> for noncommercial use. This report runs locally.</footer></main>
+<script>
+const {stats:s,rows}=__PAYLOAD__;
+const el=id=>document.getElementById(id), write=(id,value)=>el(id).textContent=value;
+const labels={good:'Normal',broken_large:'Large break',broken_small:'Small break',contamination:'Contamination'};
+for(const k of [...new Set(rows.map(r=>r.defect))].sort()){
+ labels[k]??=k[0].toUpperCase()+k.slice(1).replaceAll('_',' ');
+ el('kind').add(new Option(labels[k],k))
+}
+const outcome=r=>+r.actual?(+r.flagged?'Detected':'Missed'):(+r.flagged?'False alarm':'Cleared');
+write('summary',s.fit+' normal images for fitting · '+s.calibration+' for calibration · '+s.test+' held-out test images');
+el('metrics').innerHTML=[['Image AUROC',s.image_auroc.toFixed(4),'Ranking across all thresholds'],['Defects found',s.tp+' / '+s.anomalous,'At the calibrated threshold'],['False alarms',s.fp+' / '+s.normal,'On normal images'],['Pixel AUROC',s.pixel_auroc_224.toFixed(4),'At 224 × 224 resolution']].map(([a,b,c])=>'<div><small>'+a+'</small><b>'+b+'</b><p>'+c+'</p></div>').join('');
+write('method','The model learns normal visual patterns at each location. The highest smoothed patch score determines the image decision. The threshold comes from held-out normal training images. Test labels and masks are used only for evaluation. Scores are distances, not probabilities. Results cover this category only.');
+let view=[],current=0,mode=location.hash==='#missed'?'Missed':location.hash==='#alarms'?'False alarm':'All';
+const opts=['All','Detected','False alarm','Missed','Cleared'];
+function update(){
+ const r=view[current],o=outcome(r);
+ write('name',r.file);write('status',o);el('status').className='tag '+(['Cleared','Detected'].includes(o)?'ok':'');
+ write('pos',(current+1)+' / '+view.length);write('label',labels[r.defect]);
+ for(let i of ['photo','base','under'])el(i).src=r.photo;
+ el('over').src=r.heat;el('truth').hidden=!r.mask;if(r.mask)el('truth').src=r.mask;
+ write('masktext',r.mask?'Mint marks the annotated defect.':'No defect was annotated.');
+ write('score','Score '+r.score.toFixed(2)+'  /  cutoff '+s.threshold.toFixed(2));
+ write('explain',({Detected:'The model flagged this image. Compare the warm areas with the annotated region to judge localization.',Cleared:'The score stayed below the cutoff and the reference label is normal.',Missed:'The reference shows a defect, but the score did not exceed the cutoff.','False alarm':'The score exceeded the cutoff on an image labeled normal. A warm area shows an unusual pattern, not proof of damage.'})[o]);
+ [...el('strip').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
+ const item=el('strip').children[current]; el('strip').scrollLeft+=item.getBoundingClientRect().left-el('strip').getBoundingClientRect().left-el('strip').clientWidth/2+36;
+}
+function filter(){
+ const group=rows.filter(r=>!el('kind').value||r.defect===el('kind').value);
+ if(!group.some(r=>outcome(r)===mode))mode='All';
+ el('tabs').replaceChildren();
+ for(let k of opts){
+ const n=group.filter(r=>k==='All'||outcome(r)===k).length;if(!n)continue;
+ const b=document.createElement('button');b.textContent=k+' · '+n;b.setAttribute('aria-pressed',k===mode);b.onclick=()=>{mode=k;filter()};el('tabs').append(b)}
+ view=group.filter(r=>mode==='All'||outcome(r)===mode);current=0;el('strip').replaceChildren();
+ view.forEach((r,i)=>{const b=document.createElement('button');b.title=r.file;b.onclick=()=>{current=i;update()};const a=new Image();a.src=r.photo;a.alt=r.file;b.append(a);el('strip').append(b)});update()
+}
+el('alpha').oninput=e=>el('over').style.opacity=e.target.value/100;
+el('kind').onchange=filter;el('prev').onclick=()=>{current=(current+view.length-1)%view.length;update()};el('next').onclick=()=>{current=(current+1)%view.length;update()};filter()
+</script></html>

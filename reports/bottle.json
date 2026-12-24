@@ -1,0 +1,16 @@
+{
+  "category": "bottle",
+  "fit": 167,
+  "calibration": 42,
+  "test": 83,
+  "normal": 20,
+  "anomalous": 63,
+  "threshold": 12.149273872375488,
+  "image_auroc": 0.9976190476190476,
+  "image_ap": 0.9992440154132645,
+  "pixel_auroc_224": 0.9826345861693132,
+  "tp": 63,
+  "tn": 19,
+  "fp": 1,
+  "fn": 0
+}

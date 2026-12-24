@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "fit": 2893,
+    "calibration": 736,
+    "test": 1725,
+    "normal": 467,
+    "anomalous": 1258,
+    "tn": 431,
+    "fp": 36,
+    "fn": 499,
+    "tp": 759
+  },
+  "macro": {
+    "image_auroc": 0.9085252831600331,
+    "image_ap": 0.9528111215383238,
+    "pixel_auroc_224": 0.9684895060760788,
+    "recall": 0.6437056816483159,
+    "false_alarm_rate": 0.09006149487926571
+  },
+  "pooled_recall": 0.6033386327503975,
+  "pooled_false_alarm_rate": 0.07708779443254818
+}

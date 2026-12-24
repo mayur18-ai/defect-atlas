@@ -1,0 +1,16 @@
+category,train_good,test_good,test_defective,masks
+bottle,209,20,63,63
+cable,224,58,92,92
+capsule,219,23,109,109
+carpet,280,28,89,89
+grid,264,21,57,57
+hazelnut,391,40,70,70
+leather,245,32,92,92
+metal_nut,220,22,93,93
+pill,267,26,141,141
+screw,320,41,119,119
+tile,230,33,84,84
+toothbrush,60,12,30,30
+transistor,213,60,40,40
+wood,247,19,60,60
+zipper,240,32,119,119
